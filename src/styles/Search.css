@@ -74,6 +74,148 @@
   background: #fff;
 }
 
+.btn-barcode {
+  padding: 0.6rem 0.75rem;
+  background: transparent;
+  border: 1.5px solid #26a69a;
+  border-radius: 4px;
+  color: #26a69a;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: background 0.2s, color 0.2s;
+  flex-shrink: 0;
+}
+
+.btn-barcode:hover:not(:disabled) {
+  background: #26a69a;
+  color: #fff;
+}
+
+.btn-barcode:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.scanner-container {
+  margin: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.scanner-video {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 8px;
+  border: 2px solid #26a69a;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  background: #000;
+}
+
+.scanner-hint {
+  font-size: 0.85rem;
+  color: #666;
+  text-align: center;
+}
+
+.btn-cancel-scan {
+  background: transparent;
+  border: none;
+  color: #e53935;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.btn-cancel-scan:hover {
+  color: #c62828;
+}
+
+.btn-barcode-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.btn-tooltip-trigger {
+  display: none;
+}
+
+@media (hover: none) {
+  .btn-tooltip-trigger {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid #aaa;
+    background: transparent;
+    color: #aaa;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+  }
+}
+
+.barcode-tooltip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #333;
+  color: #fff;
+  font-size: 0.78rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  width: 220px;
+  text-align: center;
+  line-height: 1.4;
+  z-index: 100;
+  cursor: pointer;
+}
+
+.barcode-tooltip--visible {
+  display: block;
+}
+
+.barcode-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #333;
+}
+
+@media (hover: hover) {
+  .btn-barcode-wrapper:hover .barcode-tooltip {
+    display: block;
+  }
+}
+
+.barcode-field {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.barcode-hint {
+  font-size: 0.85rem;
+  color: #555;
+}
+
 .btn-search {
   padding: 0.6rem 1.2rem;
   background: #26a69a;
