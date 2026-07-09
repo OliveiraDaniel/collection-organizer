@@ -3,12 +3,53 @@
   height: 56px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   padding: 0 1.5rem;
   box-sizing: border-box;
   background-image: url('/collection-organizer/vinyl-bg.svg');
   background-size: cover;
   background-position: center;
   border-bottom: 1px solid #ddd;
+}
+
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.header-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.header-email {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.9);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.btn-logout {
+  background: #e53935;
+  border: 1px solid #e53935;
+  color: #fff;
+  font-size: 0.78rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
+}
+
+.btn-logout:hover { background: #c62828; border-color: #c62828; }
+
+@media (max-width: 480px) {
+  .header-email { display: none; }
 }
 
 .header-title {

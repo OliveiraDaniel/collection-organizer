@@ -172,6 +172,7 @@ export default function Search({ onSubmit, onBack, mode = 'collection' }) {
               <div className="btn-barcode-wrapper">
                 <button className="btn-barcode" onClick={startScanner} disabled={loading || scanning || showBarcodeField}>
                   <BarcodeIcon />
+                  <span className="btn-barcode-label">Código de Barras</span>
                 </button>
                 <button
                   className="btn-tooltip-trigger"
