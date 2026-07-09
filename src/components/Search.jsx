@@ -1,8 +1,17 @@
-import { useState } from 'react'
-import '../styles/SpotifySearch.css'
+import { useState, useRef } from 'react'
+import '../styles/Search.css'
 import { api } from '../api'
 
 const PAGE_SIZE = 6
+const barcodeSupported = typeof window !== 'undefined' && 'BarcodeDetector' in window
+
+function BarcodeIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14M21 5v4M21 15v4M21 11v2"/>
+    </svg>
+  )
+}
 
 export default function Search({ onSubmit, onBack, mode = 'collection' }) {
   const [query, setQuery] = useState('')
@@ -14,13 +23,19 @@ export default function Search({ onSubmit, onBack, mode = 'collection' }) {
   const [submitting, setSubmitting] = useState(false)
   const [searched, setSearched] = useState(false)
   const [error, setError] = useState(null)
+  const [scanning, setScanning] = useState(false)
+  const [barcodeInput, setBarcodeInput] = useState('')
+  const [showBarcodeField, setShowBarcodeField] = useState(false)
+  const [showTooltip, setShowTooltip] = useState(false)
+  const videoRef = useRef(null)
+  const streamRef = useRef(null)
 
   async function fetchPage(q, pageIndex) {
     setLoading(true)
     setError(null)
     try {
-      const page = pageIndex + 1
-      const res = await fetch(api(`/api/discogs/search?q=${encodeURIComponent(q)}&page=${page}`))
+      const p = pageIndex + 1
+      const res = await fetch(api(`/api/discogs/search?q=${encodeURIComponent(q)}&page=${p}`))
       const data = await res.json()
       setResults(data.releases)
       setTotal(data.total)
@@ -33,11 +48,86 @@ export default function Search({ onSubmit, onBack, mode = 'collection' }) {
     }
   }
 
+  async function fetchByBarcode(code) {
+    setLoading(true)
+    setError(null)
+    setSearched(false)
+    try {
+      const res = await fetch(api(`/api/discogs/barcode?code=${encodeURIComponent(code)}`))
+      const data = await res.json()
+      if (data.releases.length === 0) {
+        setError(`Nenhum disco encontrado para o código ${code}.`)
+        setSearched(true)
+      } else if (data.releases.length === 1) {
+        setSelected(data.releases[0])
+      } else {
+        setResults(data.releases)
+        setTotal(data.total)
+        setPage(0)
+        setSearched(true)
+      }
+    } catch {
+      setError('Erro ao buscar pelo código de barras.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function stopCamera() {
+    streamRef.current?.getTracks().forEach((t) => t.stop())
+    streamRef.current = null
+    setScanning(false)
+  }
+
+  async function startScanner() {
+    if (!barcodeSupported) {
+      setShowBarcodeField(true)
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      streamRef.current = stream
+      setScanning(true)
+
+      await new Promise((r) => setTimeout(r, 200))
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream
+        await videoRef.current.play()
+      }
+
+      const detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] })
+
+      const detect = async () => {
+        if (!streamRef.current || !videoRef.current) return
+        try {
+          const codes = await detector.detect(videoRef.current)
+          if (codes.length > 0) {
+            const code = codes[0].rawValue
+            stopCamera()
+            fetchByBarcode(code)
+            return
+          }
+        } catch {}
+        requestAnimationFrame(detect)
+      }
+
+      requestAnimationFrame(detect)
+    } catch {
+      setShowBarcodeField(true)
+    }
+  }
+
   function handleSearch() {
     if (!query.trim()) return
     setSelected(null)
     setSearched(false)
     fetchPage(query, 0)
+  }
+
+  function handleBarcodeSubmit() {
+    if (!barcodeInput.trim()) return
+    setShowBarcodeField(false)
+    fetchByBarcode(barcodeInput.trim())
   }
 
   async function handleConfirm() {
@@ -77,15 +167,60 @@ export default function Search({ onSubmit, onBack, mode = 'collection' }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                disabled={showBarcodeField || scanning}
               />
-              <button className="btn-search" onClick={handleSearch} disabled={loading}>
+              <div className="btn-barcode-wrapper">
+                <button className="btn-barcode" onClick={startScanner} disabled={loading || scanning || showBarcodeField}>
+                  <BarcodeIcon />
+                </button>
+                <button
+                  className="btn-tooltip-trigger"
+                  onClick={() => setShowTooltip((v) => !v)}
+                  aria-label="Saiba mais sobre o código de barras"
+                >?</button>
+                {showTooltip && (
+                  <div className="barcode-tooltip barcode-tooltip--visible" onClick={() => setShowTooltip(false)}>
+                    Escaneie o código de barras (EAN) na contracapa do disco para busca automática.
+                  </div>
+                )}
+              </div>
+              <button className="btn-search" onClick={handleSearch} disabled={loading || showBarcodeField || scanning}>
                 {loading ? '...' : 'Buscar'}
               </button>
             </div>
 
+            {scanning && (
+              <div className="scanner-container">
+                <video ref={videoRef} className="scanner-video" muted playsInline />
+                <p className="scanner-hint">Aponte para o código de barras do disco</p>
+                <button className="btn-cancel-scan" onClick={stopCamera}>Cancelar</button>
+              </div>
+            )}
+
+            {showBarcodeField && (
+              <div className="barcode-field">
+                <p className="barcode-hint">Digite o código de barras (EAN) do disco:</p>
+                <div className="search-row">
+                  <input
+                    type="number"
+                    className="search-input"
+                    placeholder="Ex: 0602547235404"
+                    value={barcodeInput}
+                    onChange={(e) => setBarcodeInput(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleBarcodeSubmit()}
+                    autoFocus
+                  />
+                  <button className="btn-search" onClick={handleBarcodeSubmit} disabled={loading}>
+                    {loading ? '...' : 'Buscar'}
+                  </button>
+                </div>
+                <button className="btn-cancel-scan" onClick={() => { setShowBarcodeField(false); setBarcodeInput('') }}>Cancelar</button>
+              </div>
+            )}
+
             {error && <p className="search-error">{error}</p>}
 
-            {!loading && searched && results.length === 0 && (
+            {!loading && searched && results.length === 0 && !error && (
               <p className="search-empty">Nenhum álbum encontrado para "{query}".</p>
             )}
 
