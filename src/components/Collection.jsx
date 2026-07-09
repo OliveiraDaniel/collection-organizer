@@ -1,6 +1,20 @@
 import { useState, useMemo } from 'react'
 import '../styles/Collection.css'
 
+function ConfirmDelete({ disco, onConfirm, onCancel }) {
+  return (
+    <div className="confirm-overlay" onClick={onCancel}>
+      <div className="confirm-box" onClick={(e) => e.stopPropagation()}>
+        <p>Remover <strong>"{disco.title}"</strong> da coleção?</p>
+        <div className="confirm-actions">
+          <button className="btn-cancel" onClick={onCancel}>Cancelar</button>
+          <button className="btn-confirm-delete" onClick={onConfirm}>Remover</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function TrashIcon() {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -12,9 +26,10 @@ function TrashIcon() {
   )
 }
 
-export default function Collection({ discos, onAdd, onDelete }) {
+export default function Collection({ discos, onAdd, onDelete, onWishlist }) {
   const [genreFilter, setGenreFilter] = useState('')
   const [sort, setSort] = useState('addedAt-desc')
+  const [pendingDelete, setPendingDelete] = useState(null)
 
   const allGenres = useMemo(() => {
     const set = new Set()
@@ -46,7 +61,10 @@ export default function Collection({ discos, onAdd, onDelete }) {
     <div className="collection-page">
       <div className="collection-header">
         <h2>Minha Coleção <span className="count">({discos.length})</span></h2>
-        <button className="btn-add" onClick={onAdd}>+ Adicionar</button>
+        <div className="header-actions">
+          <button className="btn-wishlist" onClick={onWishlist}>♡ Lista de Desejos</button>
+          <button className="btn-add" onClick={onAdd}>+ Adicionar</button>
+        </div>
       </div>
 
       <div className="filters">
@@ -86,7 +104,7 @@ export default function Collection({ discos, onAdd, onDelete }) {
               <div className="disco-info">
                 <div className="disco-title-row">
                   <h3>{disco.title}</h3>
-                  <button className="btn-delete" onClick={() => onDelete(disco.id)} title="Remover">
+                  <button className="btn-delete" onClick={() => setPendingDelete(disco)} title="Remover">
                     <TrashIcon />
                   </button>
                 </div>
@@ -103,6 +121,14 @@ export default function Collection({ discos, onAdd, onDelete }) {
             </div>
           ))}
         </div>
+      )}
+
+      {pendingDelete && (
+        <ConfirmDelete
+          disco={pendingDelete}
+          onConfirm={() => { onDelete(pendingDelete.id); setPendingDelete(null) }}
+          onCancel={() => setPendingDelete(null)}
+        />
       )}
     </div>
   )
