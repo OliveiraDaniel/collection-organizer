@@ -74,12 +74,44 @@
   background: #fff;
 }
 
+@media (max-width: 480px) {
+  .search-row {
+    flex-wrap: wrap;
+  }
+
+  .btn-barcode-wrapper {
+    width: 100%;
+    order: 2;
+  }
+
+  .btn-barcode {
+    width: 100%;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .btn-barcode-label {
+    display: inline;
+    font-size: 0.9rem;
+  }
+
+  .btn-search {
+    width: 100%;
+    order: 3;
+  }
+
+  .search-input {
+    width: 100%;
+    order: 1;
+  }
+}
+
 .btn-barcode {
   padding: 0.6rem 0.75rem;
   background: transparent;
-  border: 1.5px solid #26a69a;
+  border: 1.5px solid #e67e22;
   border-radius: 4px;
-  color: #26a69a;
+  color: #e67e22;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -88,7 +120,7 @@
 }
 
 .btn-barcode:hover:not(:disabled) {
-  background: #26a69a;
+  background: #e67e22;
   color: #fff;
 }
 

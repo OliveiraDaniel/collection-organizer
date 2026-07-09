@@ -67,6 +67,7 @@ export default function Collection({ discos, onAdd, onDelete, onWishlist }) {
         </div>
       </div>
 
+
       <div className="filters">
         <div className="filter-group">
           <label htmlFor="genre-filter">Filtro por gênero</label>

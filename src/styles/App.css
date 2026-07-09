@@ -1,3 +1,26 @@
 #root {
   min-height: 100vh;
 }
+
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+@keyframes spin-large {
+  to { transform: rotate(360deg); }
+}
+
+.loading-spinner-large {
+  width: 64px;
+  height: 64px;
+  border: 6px solid #e0f2f1;
+  border-top-color: #26a69a;
+  border-radius: 50%;
+  animation: spin-large 0.8s linear infinite;
+}
