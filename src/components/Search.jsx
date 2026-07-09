@@ -3,7 +3,8 @@ import '../styles/Search.css'
 import { api } from '../api'
 
 const PAGE_SIZE = 6
-const barcodeSupported = typeof window !== 'undefined' && 'BarcodeDetector' in window
+const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent)
+const barcodeSupported = !isIOS && typeof window !== 'undefined' && 'BarcodeDetector' in window
 
 function BarcodeIcon() {
   return (
