@@ -93,3 +93,15 @@ npm run build && npm run deploy
 cd server
 railway up
 ```
+
+## Lista de discos
+<img width="482" height="947" alt="image" src="https://github.com/user-attachments/assets/3ae16c94-cacf-4c08-b160-67c7c940deed" />
+
+## Filtro por estilo
+<img width="467" height="814" alt="image" src="https://github.com/user-attachments/assets/a804fc6e-9d1f-4296-9aa6-90c1b5b677b5" />
+
+## Lista de Desejos
+<img width="491" height="673" alt="image" src="https://github.com/user-attachments/assets/13fad506-3779-4079-bd94-b0b5b829828c" />
+
+
+
