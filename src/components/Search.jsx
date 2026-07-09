@@ -122,11 +122,13 @@ export default function Search({ onSubmit, onBack, mode = 'collection' }) {
     if (!query.trim()) return
     setSelected(null)
     setSearched(false)
+    document.activeElement?.blur()
     fetchPage(query, 0)
   }
 
   function handleBarcodeSubmit() {
     if (!barcodeInput.trim()) return
+    document.activeElement?.blur()
     setShowBarcodeField(false)
     fetchByBarcode(barcodeInput.trim())
   }
