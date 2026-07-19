@@ -282,12 +282,40 @@
 }
 
 .result-card {
+  position: relative;
   border-radius: 6px;
   overflow: hidden;
   cursor: pointer;
   border: 2px solid transparent;
   transition: border-color 0.15s, transform 0.15s;
   background: #f9f9f9;
+}
+
+.format-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #fff;
+  background: #666;
+  display: inline-block;
+}
+
+.format-badge--vinyl { background: #26a69a; }
+.format-badge--cd { background: #e67e22; }
+
+.result-format-badge {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  z-index: 2;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+}
+
+.preview-format-badge {
+  margin-top: 0.35rem;
 }
 
 .result-card:hover {

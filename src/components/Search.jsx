@@ -3,6 +3,13 @@ import '../styles/Search.css'
 import { api } from '../api'
 
 const PAGE_SIZE = 6
+const FORMAT_LABELS = { Vinyl: 'LP', CD: 'CD' }
+
+function FormatBadge({ format, className = '' }) {
+  if (!format) return null
+  const variant = format === 'CD' ? 'format-badge--cd' : format === 'Vinyl' ? 'format-badge--vinyl' : ''
+  return <span className={`format-badge ${variant} ${className}`.trim()}>{FORMAT_LABELS[format] ?? format}</span>
+}
 
 function BarcodeIcon() {
   return (
@@ -250,6 +257,7 @@ export default function Search({ onSubmit, onBack, mode = 'collection' }) {
                         ? <img src={album.image} alt={album.title} />
                         : <div className="no-image">sem capa</div>
                       }
+                      <FormatBadge format={album.format} className="result-format-badge" />
                       <div className="result-info">
                         <strong>{album.title}</strong>
                         <span>{album.artist}</span>
@@ -279,6 +287,7 @@ export default function Search({ onSubmit, onBack, mode = 'collection' }) {
                 <h3>{selected.title}</h3>
                 <p>{selected.artist}</p>
                 <p>{selected.releaseDate?.slice(0, 4)}</p>
+                <FormatBadge format={selected.format} className="preview-format-badge" />
               </div>
             </div>
 
