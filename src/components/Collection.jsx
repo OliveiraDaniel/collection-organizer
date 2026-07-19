@@ -26,19 +26,43 @@ function TrashIcon() {
   )
 }
 
+const FORMAT_LABELS = { Vinyl: "LP's", CD: 'CDs' }
+const FORMAT_ORDER = ['Vinyl', 'CD']
+
 export default function Collection({ discos, onAdd, onDelete, onWishlist }) {
   const [genreFilter, setGenreFilter] = useState('')
   const [sort, setSort] = useState('addedAt-desc')
   const [pendingDelete, setPendingDelete] = useState(null)
+  const [formatTab, setFormatTab] = useState(null)
+
+  const formats = useMemo(() => {
+    const set = new Set(discos.map((d) => d.format || 'Vinyl'))
+    return [...set].sort((a, b) => {
+      const ia = FORMAT_ORDER.indexOf(a)
+      const ib = FORMAT_ORDER.indexOf(b)
+      if (ia === -1 && ib === -1) return a.localeCompare(b)
+      if (ia === -1) return 1
+      if (ib === -1) return -1
+      return ia - ib
+    })
+  }, [discos])
+
+  const activeFormat = formats.includes(formatTab) ? formatTab : formats[0] ?? null
 
   const allGenres = useMemo(() => {
     const set = new Set()
-    discos.forEach((d) => d.genres?.forEach((g) => set.add(g)))
+    discos
+      .filter((d) => formats.length <= 1 || (d.format || 'Vinyl') === activeFormat)
+      .forEach((d) => d.genres?.forEach((g) => set.add(g)))
     return [...set].sort()
-  }, [discos])
+  }, [discos, formats, activeFormat])
 
   const filtered = useMemo(() => {
     let list = [...discos]
+
+    if (formats.length > 1) {
+      list = list.filter((d) => (d.format || 'Vinyl') === activeFormat)
+    }
 
     if (genreFilter) {
       list = list.filter((d) => d.genres?.includes(genreFilter))
@@ -55,7 +79,7 @@ export default function Collection({ discos, onAdd, onDelete, onWishlist }) {
     }
 
     return list
-  }, [discos, genreFilter, sort])
+  }, [discos, formats, activeFormat, genreFilter, sort])
 
   return (
     <div className="collection-page">
@@ -67,6 +91,19 @@ export default function Collection({ discos, onAdd, onDelete, onWishlist }) {
         </div>
       </div>
 
+      {formats.length > 1 && (
+        <div className="format-tabs">
+          {formats.map((f) => (
+            <button
+              key={f}
+              className={`format-tab${f === activeFormat ? ' format-tab--active' : ''}`}
+              onClick={() => { setFormatTab(f); setGenreFilter('') }}
+            >
+              {FORMAT_LABELS[f] ?? f}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="filters">
         <div className="filter-group">
