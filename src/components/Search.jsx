@@ -1,10 +1,8 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import '../styles/Search.css'
 import { api } from '../api'
 
 const PAGE_SIZE = 6
-const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent)
-const barcodeSupported = !isIOS && typeof window !== 'undefined' && 'BarcodeDetector' in window
 
 function BarcodeIcon() {
   return (
@@ -29,7 +27,7 @@ export default function Search({ onSubmit, onBack, mode = 'collection' }) {
   const [showBarcodeField, setShowBarcodeField] = useState(false)
   const [showTooltip, setShowTooltip] = useState(false)
   const videoRef = useRef(null)
-  const streamRef = useRef(null)
+  const controlsRef = useRef(null)
 
   async function fetchPage(q, pageIndex) {
     setLoading(true)
@@ -75,48 +73,62 @@ export default function Search({ onSubmit, onBack, mode = 'collection' }) {
   }
 
   function stopCamera() {
-    streamRef.current?.getTracks().forEach((t) => t.stop())
-    streamRef.current = null
     setScanning(false)
   }
 
-  async function startScanner() {
-    if (!barcodeSupported) {
-      setShowBarcodeField(true)
-      return
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
-      streamRef.current = stream
-      setScanning(true)
-
-      await new Promise((r) => setTimeout(r, 200))
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream
-        await videoRef.current.play()
-      }
-
-      const detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] })
-
-      const detect = async () => {
-        if (!streamRef.current || !videoRef.current) return
-        try {
-          const codes = await detector.detect(videoRef.current)
-          if (codes.length > 0) {
-            const code = codes[0].rawValue
-            stopCamera()
-            fetchByBarcode(code)
-            return
-          }
-        } catch {}
-        requestAnimationFrame(detect)
-      }
-
-      requestAnimationFrame(detect)
-    } catch {
-      setShowBarcodeField(true)
-    }
+  function startScanner() {
+    setScanning(true)
   }
+
+  useEffect(() => {
+    if (!scanning) return
+    let cancelled = false
+
+    Promise.all([import('@zxing/browser'), import('@zxing/library')]).then(
+      ([{ BrowserMultiFormatReader }, { DecodeHintType, BarcodeFormat }]) => {
+        if (cancelled) return
+
+        const hints = new Map()
+        hints.set(DecodeHintType.POSSIBLE_FORMATS, [
+          BarcodeFormat.EAN_13,
+          BarcodeFormat.EAN_8,
+          BarcodeFormat.UPC_A,
+          BarcodeFormat.UPC_E,
+        ])
+
+        const codeReader = new BrowserMultiFormatReader(hints)
+        codeReader.decodeFromConstraints(
+          { video: { facingMode: 'environment' } },
+          videoRef.current,
+          (result) => {
+            if (result && !cancelled) {
+              const code = result.getText()
+              cancelled = true
+              stopCamera()
+              fetchByBarcode(code)
+            }
+          }
+        ).then((controls) => {
+          if (cancelled) {
+            controls.stop()
+          } else {
+            controlsRef.current = controls
+          }
+        }).catch(() => {
+          if (!cancelled) {
+            setScanning(false)
+            setShowBarcodeField(true)
+          }
+        })
+      }
+    )
+
+    return () => {
+      cancelled = true
+      controlsRef.current?.stop()
+      controlsRef.current = null
+    }
+  }, [scanning])
 
   function handleSearch() {
     if (!query.trim()) return
