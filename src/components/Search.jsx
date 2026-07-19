@@ -154,6 +154,7 @@ export default function Search({ onSubmit, onBack, mode = 'collection' }) {
       releaseDate: selected.releaseDate,
       image: selected.image,
       genres: selected.genres,
+      format: selected.format,
       addedAt: new Date().toISOString(),
       list: mode,
     })

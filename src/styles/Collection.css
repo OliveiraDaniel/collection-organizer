@@ -78,6 +78,34 @@
 
 .btn-add:hover { background: #00897b; }
 
+.format-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid #eee;
+}
+
+.format-tab {
+  padding: 0.6rem 1rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: 0.9rem;
+  color: #888;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.format-tab:hover {
+  color: #26a69a;
+}
+
+.format-tab--active {
+  color: #26a69a;
+  border-bottom-color: #26a69a;
+  font-weight: 600;
+}
+
 .filters {
   display: flex;
   justify-content: space-between;
